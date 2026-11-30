@@ -362,13 +362,25 @@ self.addEventListener("push", (event) => {
   try {
     if (event.data) {
       const parsed = event.data.json();
+      // Declarative Web Push (`"web_push": 8030`): iOS 18.4+ shows it without
+      // this worker; other browsers hand it here, so read `notification`.
+      // The older flat shape `{title, body, url, tag}` is still accepted.
+      const declarative =
+        parsed &&
+        parsed.web_push === 8030 &&
+        parsed.notification &&
+        typeof parsed.notification === "object";
+      const source = declarative ? parsed.notification : parsed;
+      const rawUrl = declarative ? source.navigate : source.url;
       const title =
-        typeof parsed.title === "string" ? parsed.title : fallback.title;
-      const body = typeof parsed.body === "string" ? parsed.body : "";
-      const url = typeof parsed.url === "string" ? parsed.url : "/";
+        typeof source.title === "string" && source.title
+          ? source.title
+          : fallback.title;
+      const body = typeof source.body === "string" ? source.body : "";
+      const url = typeof rawUrl === "string" && rawUrl ? rawUrl : "/";
       const tag =
-        typeof parsed.tag === "string" && parsed.tag
-          ? parsed.tag
+        typeof source.tag === "string" && source.tag
+          ? source.tag
           : `${title}|${body}|${url}`;
       payload = { title, body, url, tag };
     }
