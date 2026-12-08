@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   courseAllowedOnWeekday,
+  courseRunsOnWeekday,
   dateLabelMatchesTarget,
   extractYearFromPeriod,
   formatDayOptionLabel,
@@ -133,6 +134,21 @@ describe("courseAllowedOnWeekday", () => {
     const range = "nie kursuje od środy do piątku";
     expect(courseAllowedOnWeekday(range, 4)).toBe(false);
     expect(courseAllowedOnWeekday(range, 2)).toBe(true);
+  });
+});
+
+describe("courseRunsOnWeekday", () => {
+  it("uses the course's days when they are set", () => {
+    const course = { note: "od poniedziałku do czwartku", days: [3, 5] };
+    expect(courseRunsOnWeekday(course, 5)).toBe(true);
+    expect(courseRunsOnWeekday(course, 1)).toBe(false);
+    expect(courseRunsOnWeekday({ days: [] }, 1)).toBe(false);
+  });
+
+  it("falls back to the note without days", () => {
+    expect(courseRunsOnWeekday({ note: "nie kursuje w środy" }, 3)).toBe(false);
+    expect(courseRunsOnWeekday({ note: "nie kursuje w środy" }, 4)).toBe(true);
+    expect(courseRunsOnWeekday({}, 6)).toBe(true);
   });
 });
 

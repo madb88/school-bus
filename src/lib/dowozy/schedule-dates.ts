@@ -1,3 +1,5 @@
+import type { Course } from "./types";
+
 const MONTHS_PL: Record<string, number> = {
   stycznia: 0,
   lutego: 1,
@@ -333,6 +335,18 @@ const NOT_RUNNING = "nie kursuje";
  * czwartku" (Mon-Thu), "od poniedziałku do piątku" (school days) or
  * "nie kursuje w środy" (not those weekdays).
  */
+/**
+ * Whether a course runs on `weekday`: its `days` when the backend sent them,
+ * otherwise read from its note (local snapshots and older API data).
+ */
+export function courseRunsOnWeekday(
+  course: Pick<Course, "days" | "note">,
+  weekday: number,
+): boolean {
+  if (course.days) return course.days.includes(weekday);
+  return courseAllowedOnWeekday(course.note, weekday);
+}
+
 export function courseAllowedOnWeekday(
   note: string | undefined,
   weekday: number,
