@@ -37,6 +37,10 @@ describe("parsePolishDateLabel", () => {
 });
 
 describe("weekdaysFromDateLabel", () => {
+  it("reads plural weekday names", () => {
+    expect(weekdaysFromDateLabel("Wtorki i czwartki")).toEqual([2, 4]);
+  });
+
   it("splits multi-day list headings", () => {
     expect(weekdaysFromDateLabel("Poniedziałek, wtorek i czwartek")).toEqual([
       1, 2, 4,
@@ -115,6 +119,20 @@ describe("courseAllowedOnWeekday", () => {
     expect(
       courseAllowedOnWeekday("od poniedziałku do piątku", 6),
     ).toBe(false);
+  });
+
+  it("hides a course on the weekdays it does not run", () => {
+    const note = "nie kursuje w środy";
+    expect(
+      [1, 2, 3, 4, 5].map((day) => courseAllowedOnWeekday(note, day)),
+    ).toEqual([true, true, false, true, true]);
+    const plural = "Nie kursuje w\u00a0poniedziałki i piątki";
+    expect(courseAllowedOnWeekday(plural, 1)).toBe(false);
+    expect(courseAllowedOnWeekday(plural, 5)).toBe(false);
+    expect(courseAllowedOnWeekday(plural, 2)).toBe(true);
+    const range = "nie kursuje od środy do piątku";
+    expect(courseAllowedOnWeekday(range, 4)).toBe(false);
+    expect(courseAllowedOnWeekday(range, 2)).toBe(true);
   });
 });
 
