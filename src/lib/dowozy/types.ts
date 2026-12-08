@@ -7,6 +7,12 @@ export type Course = {
   label: string;
   note?: string;
   stops: Stop[];
+  /**
+   * JS weekdays (0 = Sunday … 6 = Saturday) the course runs on; absent =
+   * every day. Set by the backend (from the note, a dashboard trip's days or
+   * an admin override). `note` is display text only.
+   */
+  days?: number[];
 };
 
 export type DriverBlock = {

@@ -17,7 +17,7 @@ import type {
   WeekdayDropoff,
 } from "./types";
 import {
-  courseAllowedOnWeekday,
+  courseRunsOnWeekday,
   dateLabelMatchesTarget,
   extractYearFromPeriod,
   isSchoolDay,
@@ -283,9 +283,7 @@ function filterPickupBlock(
   let courses = block.courses;
 
   if (weekday !== null) {
-    courses = courses.filter((course) =>
-      courseAllowedOnWeekday(course.note, weekday),
-    );
+    courses = courses.filter((course) => courseRunsOnWeekday(course, weekday));
   }
 
   if (places || matchPlans) {
