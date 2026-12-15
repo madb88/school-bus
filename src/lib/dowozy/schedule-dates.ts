@@ -1,3 +1,5 @@
+import type { Course } from "./types";
+
 const MONTHS_PL: Record<string, number> = {
   stycznia: 0,
   lutego: 1,
@@ -226,15 +228,19 @@ const WEEKDAY_NAME_VARIANTS: ReadonlyArray<{ weekday: number; name: string }> =
   [
     { weekday: 1, name: "poniedzialek" },
     { weekday: 1, name: "poniedzialku" },
+    { weekday: 1, name: "poniedzialki" },
     { weekday: 2, name: "wtorek" },
     { weekday: 2, name: "wtorku" },
+    { weekday: 2, name: "wtorki" },
     { weekday: 3, name: "sroda" },
     { weekday: 3, name: "srody" },
     { weekday: 3, name: "srode" },
     { weekday: 4, name: "czwartek" },
     { weekday: 4, name: "czwartku" },
+    { weekday: 4, name: "czwartki" },
     { weekday: 5, name: "piatek" },
     { weekday: 5, name: "piatku" },
+    { weekday: 5, name: "piatki" },
     { weekday: 6, name: "sobota" },
     { weekday: 6, name: "soboty" },
     { weekday: 0, name: "niedziela" },
@@ -322,11 +328,38 @@ export function isSchoolDay(weekday: number): boolean {
   return weekday >= 1 && weekday <= 5;
 }
 
+const NOT_RUNNING = "nie kursuje";
+
+/**
+ * False on the weekdays a course's note rules out: "od poniedziałku do
+ * czwartku" (Mon-Thu), "od poniedziałku do piątku" (school days) or
+ * "nie kursuje w środy" (not those weekdays).
+ */
+/**
+ * Whether a course runs on `weekday`: its `days` when the backend sent them,
+ * otherwise read from its note (local snapshots and older API data).
+ */
+export function courseRunsOnWeekday(
+  course: Pick<Course, "days" | "note">,
+  weekday: number,
+): boolean {
+  if (course.days) return course.days.includes(weekday);
+  return courseAllowedOnWeekday(course.note, weekday);
+}
+
 export function courseAllowedOnWeekday(
   note: string | undefined,
   weekday: number,
 ): boolean {
   if (!note) return true;
+  const folded = foldPl(note.replace(/\u00a0/g, " "));
+  const notRunningAt = folded.indexOf(NOT_RUNNING);
+  if (notRunningAt !== -1) {
+    const excluded = weekdaysFromDateLabel(
+      folded.slice(notRunningAt + NOT_RUNNING.length),
+    );
+    return !excluded.includes(weekday);
+  }
   const n = note.toLowerCase();
   const fromMonday =
     n.includes("poniedziałek") || n.includes("poniedziałku");

@@ -38,7 +38,7 @@ export const KINDS: {
   {
     id: "schedule",
     title: "Zmiana rozkładu",
-    description: "Gdy zaktualizują się godziny dowozów i odwozów.",
+    description: "Gdy zmienią się godziny dowozów i odwozów w szkole Twojego planu.",
     icon: CalendarClock,
   },
 ];

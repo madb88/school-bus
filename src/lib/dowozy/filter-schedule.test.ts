@@ -108,6 +108,33 @@ describe("filterSchedule", () => {
     expect(labels).toEqual(["II kurs"]);
   });
 
+  it("filters courses by the days the backend sent, over the note", () => {
+    const withDays: Schedule = {
+      ...schedule,
+      pickups: [
+        {
+          ...schedule.pickups[0],
+          courses: [
+            { ...schedule.pickups[0].courses[0], days: [1, 2, 4, 5] },
+            schedule.pickups[0].courses[1],
+          ],
+        },
+      ],
+    };
+    const labelsOn = (now: string) =>
+      filterSchedule(withDays, {
+        place: null,
+        direction: "pickups",
+        dateFilter: "today",
+        lessonPlan: { place: null, days: {} },
+        matchLessonPlan: false,
+        now: new Date(now),
+      }).pickups.flatMap((block) => block.courses.map((course) => course.label));
+
+    expect(labelsOn("2026-09-09T06:00:00+02:00")).toEqual(["II kurs"]); // Wednesday
+    expect(labelsOn("2026-09-11T06:00:00+02:00")).toEqual(["I kurs", "II kurs"]); // Friday
+  });
+
   it("filters by multiple places", () => {
     const filtered = filterSchedule(schedule, {
       places: ["Zatonie", "Ługowo"],
