@@ -28,12 +28,20 @@ Otwórz [http://127.0.0.1:43123](http://127.0.0.1:43123).
 | `npm run start`         | Start po buildzie                                 |
 | `npm run lint`          | ESLint                                            |
 | `npm test`              | Testy jednostkowe (Vitest)                        |
+| `npm run test:e2e`      | Smoke e2e (Playwright HTTP/SSR; wymaga `build`)   |
 | `npm run scrape:dowozy` | Pobiera rozkład ze strony szkoły do JSON          |
 | `npm run fetch:mzk`     | Pobiera rozkład MZK (GTFS) jako alternatywy kursów |
 
 Aplikacja bierze rozkład **tylko z API** (`DOWOZY_API_BASE_URL`), per szkoła: `GET /health`, `GET /api/v1/cities`, `GET /api/v1/schools?cityId=`, `GET /api/v1/schools/{id}/schedule`, `GET /api/v1/schools/{id}/places`, `GET /api/v1/mzk/schedule?schoolId=`, `GET /api/v1/mzk/meta?schoolId=`. Backend sam wybiera źródło (`scraper` vs `dashboard`). Next cache’uje odpowiedzi (Data Cache, ~2 min). Bez base URL albo przy niedostępnym API UI pokazuje brak rozkładu — **bez fallbacku** na `data/*.json`.
 
-Skrypty `scrape:dowozy` / `fetch:mzk` i katalog `data/` mogą nadal służyć pipeline’owi backendu / Actions; front Next ich nie czyta. CI na PR uruchamia lint, testy i build.
+Skrypty `scrape:dowozy` / `fetch:mzk` i katalog `data/` mogą nadal służyć pipeline’owi backendu / Actions; front Next ich nie czyta. CI na PR uruchamia lint, Vitest, build i smoke e2e (Playwright, HTTP/SSR — bez Chromium). Na Railway build odpala Vitest przed `next build`; healthcheck to `GET /api/health` (`railway.toml`).
+
+Lokalnie e2e:
+
+```bash
+npm run build
+npm run test:e2e
+```
 
 ### Tymczasowa korekta rozkładu
 

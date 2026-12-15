@@ -1,0 +1,10 @@
+# Config as code for the Next.js UI service.
+# Dashboard settings for the same fields are overridden by this file.
+
+[build]
+buildCommand = "npm test && npm run build"
+
+[deploy]
+startCommand = "npm run start"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 100
