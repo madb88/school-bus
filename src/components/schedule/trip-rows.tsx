@@ -155,7 +155,8 @@ export function LessonsEndedRow() {
         </span>
       </div>
       <div className="flex min-w-0 flex-1 items-center gap-2 self-center">
-        <span className="shrink-0 text-[0.7rem] font-medium text-muted-foreground">
+        <span className="h-px min-w-4 flex-1 bg-border/50" aria-hidden />
+        <span className="shrink-0 text-[0.7rem] font-semibold text-foreground/70">
           Koniec zajęć lekcyjnych
         </span>
         <span className="h-px min-w-4 flex-1 bg-border/50" aria-hidden />
